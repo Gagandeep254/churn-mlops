@@ -1,0 +1,8 @@
+{
+  "n_drifted": 5,
+  "drift_share": 0.2631578947368421,
+  "n_columns": 19,
+  "threshold": 0.2,
+  "drift_detected": true,
+  "report_html": "reports/drift_report.html"
+}

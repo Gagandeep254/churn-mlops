@@ -1,0 +1,74 @@
+# -----------------------------------------------------------------------------
+# Local production-like stack:
+#   mlflow  - tracking server + model registry (SQLite + proxied artifact store)
+#   trainer - one-off job: trains, logs and registers the model (profile "train")
+#   api     - FastAPI service loading the Production model from the registry
+#   ui      - Streamlit demo calling the API
+#
+#   docker compose up -d mlflow
+#   docker compose --profile train run --rm trainer
+#   docker compose up -d api ui
+# -----------------------------------------------------------------------------
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.22.0
+    container_name: churn-mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --serve-artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  trainer:
+    build: .
+    image: churn-mlops-api:latest
+    profiles: ["train"]
+    command: ["python", "-m", "src.train"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+    user: "0:0"   # writes to bind mounts owned by the host user
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  api:
+    build: .
+    image: churn-mlops-api:latest
+    container_name: churn-api
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_SOURCE: registry
+      MODEL_ALIAS: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ui:
+    build: ./app
+    container_name: churn-ui
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  mlflow-data:

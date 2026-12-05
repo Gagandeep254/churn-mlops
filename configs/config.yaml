@@ -1,0 +1,100 @@
+# =============================================================================
+# Central configuration for the churn-mlops project.
+# Every module reads from here (via src/config.py) so nothing is hard-coded.
+# Selected values can be overridden with environment variables (see config.py).
+# =============================================================================
+
+project:
+  name: churn-mlops
+  random_state: 42
+  log_level: INFO
+
+data:
+  # Public mirror of the IBM Telco Customer Churn dataset (same file as on Kaggle).
+  url: https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+  raw_path: data/raw/telco_churn.csv
+  processed_path: data/processed/telco_churn_clean.csv
+  train_path: data/processed/train.csv
+  test_path: data/processed/test.csv
+  target: Churn
+  id_column: customerID
+  test_size: 0.2
+
+features:
+  numeric:
+    - SeniorCitizen
+    - tenure
+    - MonthlyCharges
+    - TotalCharges
+  categorical:
+    - gender
+    - Partner
+    - Dependents
+    - PhoneService
+    - MultipleLines
+    - InternetService
+    - OnlineSecurity
+    - OnlineBackup
+    - DeviceProtection
+    - TechSupport
+    - StreamingTV
+    - StreamingMovies
+    - Contract
+    - PaperlessBilling
+    - PaymentMethod
+  # Created by src/features.py::FeatureEngineer (inside the sklearn Pipeline).
+  engineered_numeric:
+    - avg_monthly_spend
+    - charges_delta
+    - service_count
+    - has_auto_payment
+  engineered_categorical:
+    - tenure_group
+  tenure_bins: [-1, 12, 24, 48, 60, 1000]
+  tenure_labels: ["0-12m", "13-24m", "25-48m", "49-60m", "61m+"]
+  outlier_iqr_multiplier: 1.5
+
+training:
+  models:
+    - logistic_regression
+    - random_forest
+    - xgboost
+  # "class_weight" -> class_weight="balanced" / XGBoost scale_pos_weight
+  # "smote"        -> SMOTE oversampling inside the (imblearn) pipeline
+  imbalance_strategy: class_weight
+  cv_folds: 5
+  n_trials: 30
+  optuna_timeout_seconds: 900
+  optimize_metric: roc_auc      # any sklearn scorer name
+  decision_threshold: 0.5
+  shap_sample_size: 500
+  background_sample_size: 200
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db   # local default; overridden by MLFLOW_TRACKING_URI
+  experiment_name: telco-churn
+  registered_model_name: telco-churn-classifier
+  # Quality gate: a model is only promoted Staging -> Production above this.
+  promotion_min_roc_auc: 0.80
+
+serving:
+  model_source: registry        # "registry" or "local" (MODEL_SOURCE env)
+  model_alias: production
+  local_model_path: models/model.joblib
+  local_background_path: models/background.csv
+  local_metadata_path: models/metadata.json
+  risk_thresholds:
+    low: 0.30                   # p < 0.30          -> Low
+    high: 0.60                  # 0.30 <= p < 0.60  -> Medium, p >= 0.60 -> High
+  top_k_reasons: 3
+  max_batch_size: 1000
+
+business:
+  retention_offer_cost: 50.0    # $ cost of a retention offer per targeted customer
+  retention_success_rate: 0.30  # share of contacted true churners who stay
+  months_retained: 12           # revenue horizon for a saved customer
+
+drift:
+  report_path: reports/drift_report.html
+  summary_path: reports/drift_summary.json
+  drift_share_threshold: 0.20   # alert if > 20% of columns drift

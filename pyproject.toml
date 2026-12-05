@@ -1,0 +1,26 @@
+[project]
+name = "churn-mlops"
+version = "1.0.0"
+description = "End-to-end customer churn prediction with MLflow, FastAPI and Docker"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]
+ignore = [
+    "N803", "N806",   # sklearn convention: X, X_train
+    "N815",           # Telco column names (customerID, MonthlyCharges) in schemas
+    "B008",           # FastAPI Depends() in defaults
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]

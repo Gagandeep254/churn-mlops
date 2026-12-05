@@ -1,0 +1,30 @@
+{
+  "model_version": "telco-churn-classifier/v1",
+  "metrics": {
+    "roc_auc": 0.8431579219303006,
+    "pr_auc": 0.6544281852373623,
+    "precision": 0.5298372513562387,
+    "recall": 0.7834224598930482,
+    "f1": 0.6321467098166127,
+    "accuracy": 0.7579843860894251,
+    "tp": 293,
+    "fp": 260,
+    "tn": 775,
+    "fn": 81
+  },
+  "business": {
+    "customers_targeted": 553,
+    "churners_caught": 293,
+    "churners_total": 374,
+    "expected_customers_retained": 87.9,
+    "annual_revenue_at_risk": 326578.8,
+    "estimated_revenue_saved": 78321.06,
+    "campaign_cost": 27650.0,
+    "net_savings": 50671.06,
+    "roi": 1.83
+  },
+  "profit_optimal_threshold": {
+    "threshold": 0.41,
+    "net_savings": 52602.78
+  }
+}
