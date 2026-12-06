@@ -6,6 +6,8 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-served-009688)
 ![Docker](https://img.shields.io/badge/docker-multi--stage-2496ED)
 
+**Live demo:** https://gagandeep-churn-prediction.streamlit.app (free hosting, so the first load after a quiet spell takes about a minute)
+
 A production-style churn prediction system for a telecom operator. It covers the full lifecycle: data cleaning and EDA, Optuna-tuned models, MLflow tracking with a Staging → Production model registry, a FastAPI service with SHAP explanations, Docker, CI/CD, drift monitoring and a Streamlit demo.
 
 ---
@@ -258,7 +260,7 @@ No API keys or paid services are used anywhere in this project.
 
 The trained model (`models/model.joblib`, ~9.5 MB) is committed, so the app runs online without retraining:
 
-* **Streamlit Community Cloud** (free): push the repo to GitHub → [share.streamlit.io](https://share.streamlit.io) → *New app* → choose the repo, main file `app/streamlit_app.py` → Deploy. It installs `app/requirements.txt` and starts in standalone mode.
+* **Streamlit Community Cloud** (free): push the repo to GitHub → [share.streamlit.io](https://share.streamlit.io) → *New app* → choose the repo, main file `app/streamlit_app.py` → Deploy. It installs `app/requirements.txt` and starts in standalone mode. The live demo above runs exactly like this, on Python 3.12 (newer Python versions don't have wheels for every dependency yet).
 * **Hugging Face Spaces** (free): create a *Docker* Space and push this repo (the root `Dockerfile` serves the API).
 
 Free tiers sleep when idle and wake up on the next visit (first load ~30–60 s).

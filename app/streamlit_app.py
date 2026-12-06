@@ -198,7 +198,14 @@ with single_tab:
 # --------------------------------------------------------------------------- #
 with batch_tab:
     st.write("Upload a CSV with the Telco columns (customerID optional, Churn ignored).")
-    st.caption("Tip: try `data/processed/test.csv` from this project.")
+    sample = PROJECT_ROOT / "data" / "sample_customers.csv"
+    if sample.exists():
+        st.download_button(
+            "Download a 20-customer sample to try",
+            sample.read_bytes(),
+            file_name="sample_customers.csv",
+            mime="text/csv",
+        )
     file = st.file_uploader("CSV file", type="csv")
     if file is not None:
         df = pd.read_csv(file)
